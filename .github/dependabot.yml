@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "quarterly"
+    ignore:
+      # runtime dependencies mirror the versions of the upstream jackrabbit-webdav pom
+      - dependency-name: "jakarta.servlet:jakarta.servlet-api"
+      - dependency-name: "org.slf4j:*"
+      - dependency-name: "org.apache.httpcomponents:*"
+    groups:
+      maven-dependencies:
+        patterns:
+          - "*"
+
+
+  - package-ecosystem: "github-actions"
+    directory: "/" # even for `.github/workflows`
+    schedule:
+      interval: "quarterly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
