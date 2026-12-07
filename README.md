@@ -20,11 +20,11 @@ requires org.apache.jackrabbit.webdav;
 
 The official jackrabbit-webdav library is **not modularized**. Once this happens, this dependency can be replaced.
 
-The module is named after its root exported package, per JPMS convention, so that migrating to an official jakarta-capable `org.apache.jackrabbit:jackrabbit-webdav` needs no change to consumer module descriptors. All `org.apache.jackrabbit.webdav.*` packages are exported. `jakarta.servlet`, `java.xml` and the two httpcomponents modules are `requires transitive` because they appear in exported API signatures; `org.slf4j` is not.
+The module is named after its root exported package, per JPMS convention, so that migrating to an official jakarta-capable `org.apache.jackrabbit:jackrabbit-webdav` needs no change to consumer module descriptors. All `org.apache.jackrabbit.webdav.*` packages are exported. `jakarta.servlet` and `java.xml` are `requires transitive` because they appear in exported API signatures; `org.slf4j` is not. The two httpcomponents modules appear in the signatures of `client.methods` only and are `requires static` (see below).
 
 ### Server-only consumers
 
-`httpclient` and `httpcore` are reachable only from `org.apache.jackrabbit.webdav.client.methods` and `util.LinkHeaderFieldParser`. They are declared `requires transitive static`, so a consumer that only uses the server side can drop them from its runtime — but a static `requires` is still **mandatory at compile time**, so javac needs them on the module path anyway. `provided` scope does both:
+`httpclient` and `httpcore` are reachable only from `org.apache.jackrabbit.webdav.client.methods` and `util.LinkHeaderFieldParser`. They are declared `requires static` without `transitive`, so a consumer that only uses the server side needs them neither at compile time nor at runtime and can exclude them:
 
 ```xml
 <dependency>
@@ -47,22 +47,18 @@ The module is named after its root exported package, per JPMS convention, so tha
 		</exclusion>
 	</exclusions>
 </dependency>
-<!-- excluded above, but a static requires still has to resolve at compile time -->
-<dependency>
-	<groupId>org.apache.httpcomponents</groupId>
-	<artifactId>httpclient</artifactId>
-	<version>4.5.14</version>
-	<scope>provided</scope>
-</dependency>
-<dependency>
-	<groupId>org.apache.httpcomponents</groupId>
-	<artifactId>httpcore</artifactId>
-	<version>4.4.16</version>
-	<scope>provided</scope>
-</dependency>
 ```
 
-Consumers that *do* use `client.methods` simply omit all of the above and take both as normal transitive dependencies.
+### Client consumers
+
+Consumers that *do* use `client.methods` keep both as normal transitive Maven dependencies. Because a `requires static` is not resolved at runtime unless some module requires it non-statically, they must also require httpclient in their own module descriptor (httpcore is then resolved along with it):
+
+```java
+requires org.apache.jackrabbit.webdav;
+requires org.apache.httpcomponents.httpclient;
+```
+
+Without it, the consumer still compiles, but fails on first use with `NoClassDefFoundError: org/apache/http/client/methods/HttpEntityEnclosingRequestBase`.
 
 ## Versioning
 
