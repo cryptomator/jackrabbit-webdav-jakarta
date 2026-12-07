@@ -152,7 +152,7 @@
 						</goals>
 						<configuration>
 							<overwriteExistingFiles>true</overwriteExistingFiles>
-							<!-- requires transitive on the httpcomponents automatic modules warns; not an error here -->
+							<!-- client.methods exposes httpcomponents types without requiring them transitively, which warns; not an error here -->
 							<failOnWarning>false</failOnWarning>
 							<module>
 								<moduleInfoFile>src/main/moditect/module-info.txt</moduleInfoFile>
